@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Route — Brandbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --espresso:#1C120A;
+    --espresso-2:#130C06;
+    --sienna:#592202;
+    --sienna-deep:#3E1701;
+    --clay:#CD906F;
+    --clay-dim:#A87356;
+    --choco:#4E3019;
+    --olive:#454424;
+    --sand:#E7DBCB;
+    --sand-2:#B7A793;
+    --paper:#EDE2D2;
+    --ink:#0C0703;
+    --line:rgba(231,219,203,.12);
+    --line-strong:rgba(205,144,111,.35);
+    --display:'Oswald',sans-serif;
+    --serif:'Cormorant Garamond',serif;
+    --body:'Inter',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--ink);color:var(--sand);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 48px}
+  section{
+    padding:120px 0;border-bottom:1px solid var(--line);position:relative;
+    background:
+      radial-gradient(120% 80% at 50% -10%, rgba(89,34,2,.10), transparent 60%),
+      linear-gradient(180deg, var(--espresso) 0%, var(--espresso-2) 100%);
+  }
+  section:nth-of-type(even){
+    background:
+      radial-gradient(100% 70% at 80% 0%, rgba(69,68,36,.10), transparent 60%),
+      linear-gradient(180deg, var(--espresso-2) 0%, var(--espresso) 100%);
+  }
+  section::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 220px 40px rgba(0,0,0,.55)}
+  section > .wrap{position:relative;z-index:1}
+  .kicker{font-family:var(--display);font-weight:500;letter-spacing:.42em;text-transform:uppercase;font-size:12px;color:var(--clay);margin-bottom:22px}
+  h1,h2,h3{font-family:var(--display);font-weight:600;text-transform:uppercase;line-height:1.02;letter-spacing:.01em}
+  .serif{font-family:var(--serif);text-transform:none;font-weight:500;font-style:italic}
+  p{font-weight:300;color:var(--sand-2)}
+  .lead{font-size:21px;font-weight:300;color:var(--sand);max-width:680px}
+  .muted{color:var(--sand-2);opacity:.8}
+  a{color:inherit}
+  em{color:var(--sand);font-style:italic}
+  .hint{font-family:var(--display);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay-dim);margin-top:14px}
+
+  /* ===== IMAGE / MODEL SLOTS (interativos) ===== */
+  .imgslot{
+    position:relative;cursor:pointer;
+    border:1px dashed var(--line-strong);
+    background:
+      repeating-linear-gradient(135deg, rgba(205,144,111,.04) 0 12px, transparent 12px 24px),
+      linear-gradient(160deg,#160E07,#0C0703);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    color:var(--clay-dim);overflow:hidden;transition:border-color .2s,box-shadow .2s;
+  }
+  .imgslot:hover{border-color:var(--clay);box-shadow:inset 0 0 60px rgba(205,144,111,.10)}
+  .imgslot .slot-label{font-family:var(--display);font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:0 14px}
+  .imgslot .slot-label small{display:block;font-size:10px;letter-spacing:.14em;color:var(--sand-2);opacity:.7;margin-top:8px;font-weight:300;text-transform:none}
+  .imgslot .slot-hint{display:block;margin-top:12px;font-size:9px;letter-spacing:.2em;color:var(--clay);opacity:.85}
+  .imgslot .slot-corner{position:absolute;top:12px;left:14px;font-family:var(--display);font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--clay);opacity:.7;z-index:3}
+  .imgslot img.user-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+  .imgslot.has-img .slot-label,.imgslot.has-img .slot-corner{display:none}
+  .slot-remove{position:absolute;top:8px;right:8px;z-index:6;display:none;width:30px;height:30px;border-radius:50%;
+    border:1px solid var(--line-strong);background:rgba(12,7,3,.78);color:var(--sand);font-size:13px;cursor:pointer;
+    align-items:center;justify-content:center;line-height:1;backdrop-filter:blur(4px)}
+  .slot-remove:hover{background:var(--sienna);border-color:var(--sienna)}
+  .has-img .slot-remove{display:flex}
+
+  .fullbleed{width:100%;min-height:72vh;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .fullbleed .imgslot{width:100%;height:100%;min-height:72vh;border:none}
+
+  /* botão genérico "adicionar espaço" */
+  .add-slot{margin-top:18px;font-family:var(--display);font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--sand);background:transparent;border:1px dashed var(--line-strong);padding:12px 22px;cursor:pointer;border-radius:2px;transition:.2s}
+  .add-slot:hover{border-color:var(--clay);color:var(--clay)}
+
+  /* slots de opção (casting) */
+  .opt-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px 16px}
+  .opt-strip .imgslot{aspect-ratio:1/1;border-style:dashed}
+  .opt-strip .imgslot .slot-label{font-size:9px;letter-spacing:.12em}
+  .opt-extra{padding:0 14px 16px}
+  .opt-extra .add-slot{margin-top:4px;width:100%;font-size:10px;padding:9px 0}
+
+  /* NAV */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(12,7,3,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;padding-top:16px;padding-bottom:16px}
+  .brandmark{font-family:var(--display);font-weight:700;letter-spacing:.3em;font-size:15px}
+  .nav ul{display:flex;gap:20px;list-style:none;font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;flex-wrap:wrap}
+  .nav a{text-decoration:none;color:var(--sand-2);transition:.2s}
+  .nav a:hover{color:var(--clay)}
+  @media(max-width:920px){.nav ul{display:none}}
+
+  /* COVER */
+  .cover{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    background:
+      radial-gradient(120% 90% at 82% 8%, rgba(89,34,2,.45), transparent 52%),
+      radial-gradient(90% 80% at 0% 100%, rgba(69,68,36,.28), transparent 58%),
+      linear-gradient(160deg,#120B05 0%, #1C120A 45%, #0A0603 100%);border-bottom:none}
+  .cover::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 300px 80px rgba(0,0,0,.7);pointer-events:none;z-index:3}
+  .cover{perspective:1400px;overflow:hidden}
+  /* fundo 3D flutuante */
+  .cover-bg{position:absolute;inset:-6%;z-index:0;transform-style:preserve-3d;
+    animation:floaty 9s ease-in-out infinite;will-change:transform}
+  .cover-bg-inner{position:absolute;inset:0;transition:transform .25s ease-out;transform-style:preserve-3d;
+    border-radius:14px;overflow:hidden;box-shadow:0 60px 120px -30px rgba(0,0,0,.85), 0 0 0 1px rgba(205,144,111,.12)}
+  .cover-bg-inner img{width:100%;height:100%;object-fit:cover}
+  /* placeholder flutuante (antes de subir imagem) */
+  .cover-bg-ph{position:absolute;inset:0;
+    background:
+      radial-gradient(60% 50% at 30% 25%, rgba(205,144,111,.28), transparent 60%),
+      radial-gradient(70% 60% at 80% 80%, rgba(89,34,2,.45), transparent 60%),
+      conic-gradient(from 120deg at 50% 50%, #2a190d, #160E07, #3a2412, #160E07, #2a190d)}
+  .cover-bg::after{content:"";position:absolute;inset:0;z-index:2;
+    background:linear-gradient(160deg, rgba(12,7,3,.55) 0%, rgba(12,7,3,.30) 45%, rgba(12,7,3,.78) 100%)}
+  .cover-bg.has-img .cover-bg-ph{display:none}
+  @keyframes floaty{0%,100%{transform:translateY(0) translateZ(0)}50%{transform:translateY(-22px) translateZ(0)}}
+  .cover-ctl{position:absolute;bottom:26px;right:26px;z-index:4;display:flex;gap:8px}
+  .cover-ctl button{font-family:var(--display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--sand);background:rgba(12,7,3,.62);border:1px solid var(--line-strong);padding:9px 14px;cursor:pointer;border-radius:2px;backdrop-filter:blur(6px);transition:.2s}
+  .cover-ctl button:hover{border-color:var(--clay);color:var(--clay)}
+  .cover-ctl .ctl-remove{display:none}
+  .cover-bg.has-img ~ .cover-ctl .ctl-remove{display:inline-block}
+  .cover .wrap{padding-top:140px;padding-bottom:80px;position:relative;z-index:2}
+  .cover h1{font-size:clamp(56px,11vw,140px);font-weight:700;color:var(--sand)}
+  .cover h1 .r{color:var(--clay)}
+  .cover .concept{font-family:var(--serif);font-style:italic;font-size:clamp(24px,4vw,40px);color:var(--clay);margin-top:18px}
+  .cover .meta{display:flex;gap:48px;flex-wrap:wrap;margin-top:70px;font-family:var(--display);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand-2)}
+  .cover .meta span{display:block;color:var(--clay);font-size:11px;margin-bottom:6px;opacity:.7}
+  .scrollcue{margin-top:60px;font-family:var(--display);letter-spacing:.3em;font-size:11px;color:var(--sand-2);text-transform:uppercase}
+
+  .section-head{display:flex;align-items:baseline;gap:18px;margin-bottom:54px}
+  .section-head .num{font-family:var(--serif);font-style:italic;font-size:28px;color:var(--sienna)}
+  .section-head h2{font-size:clamp(30px,5vw,52px)}
+
+  /* ESSENCE */
+  .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:50px}
+  .pillar{background:var(--espresso-2);padding:38px 30px}
+  .pillar h3{font-size:16px;letter-spacing:.16em;color:var(--clay);margin-bottom:14px}
+  .pillar p{font-size:15px}
+  @media(max-width:760px){.pillars{grid-template-columns:1fr}}
+
+  /* LOGO */
+  .logo-stage{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center;margin-top:30px}
+  .logo-box{aspect-ratio:16/10;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .logo-dark{background:linear-gradient(145deg,#120B05,#2A1A0C)}
+  .logo-light{background:var(--paper)}
+  .rmark{font-family:var(--serif);font-style:italic;font-weight:600;font-size:120px;line-height:1}
+  .logo-dark .rmark{color:var(--clay)}
+  .logo-light .rmark{color:var(--espresso)}
+  .logo-light .wordmark{color:var(--espresso)!important}
+  .wordmark{font-family:var(--display);font-weight:700;letter-spacing:.34em;font-size:20px;color:var(--sand);margin-top:14px;text-align:center}
+  .logo-cap{position:absolute;bottom:14px;left:16px;font-family:var(--display);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand-2);opacity:.6}
+  .logo-light .logo-cap{color:var(--choco)}
+  @media(max-width:760px){.logo-stage{grid-template-columns:1fr}}
+
+  /* PALETTE */
+  .swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:20px;border:1px solid var(--line)}
+  .sw{aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 16px;position:relative;cursor:pointer}
+  .sw .role{position:absolute;top:16px;left:16px;font-family:var(--display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+  .sw .hex{font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.06em}
+  .sw .rgb{font-size:11px;opacity:.8;margin-top:2px}
+  .sw .copytag{position:absolute;top:14px;right:14px;font-family:var(--display);font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:.2s}
+  .sw:hover .copytag{opacity:.85}
+  .sw.copied .copytag{opacity:1;color:#fff}
+  .sw.copied::after{content:"COPIADO ✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-family:var(--display);font-size:13px;letter-spacing:.2em;background:rgba(12,7,3,.55);color:#fff}
+  .on-dark{color:var(--sand)}
+  .on-light{color:var(--espresso)}
+  @media(max-width:760px){.swatches{grid-template-columns:repeat(2,1fr)}}
+  .palette-note{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:42px}
+  .pn{border-top:2px solid var(--sienna);padding-top:14px}
+  .pn h4{font-family:var(--display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:8px}
+  .pn p{font-size:14px}
+  @media(max-width:760px){.palette-note{grid-template-columns:1fr}}
+
+  /* TYPE */
+  .type-row{border-top:1px solid var(--line);padding:34px 0;display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:baseline}
+  .type-row .label{font-family:var(--display);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--clay)}
+  .type-row .label span{display:block;color:var(--sand-2);opacity:.6;font-size:11px;margin-top:6px;letter-spacing:.1em}
+  .spec-display{font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:46px;line-height:1}
+  .spec-serif{font-family:var(--serif);font-style:italic;font-size:40px}
+  .spec-body{font-family:var(--body);font-weight:300;font-size:18px;max-width:560px}
+  @media(max-width:760px){.type-row{grid-template-columns:1fr;gap:10px}}
+
+  /* COLLECTION */
+  .collection{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+  .belt{background:var(--espresso-2);padding:0;position:relative;display:flex;flex-direction:column}
+  .belt .belt-photo{aspect-ratio:4/3;width:100%}
+  .belt .belt-body{padding:34px 34px 40px;display:flex;flex-direction:column;flex:1}
+  .belt .swatch-dot{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand-2);margin-bottom:16px}
+  .belt .swatch-dot i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.2);display:inline-block}
+  .belt h3{font-size:30px;color:var(--sand)}
+  .belt .arch{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--clay);margin:4px 0 18px}
+  .belt .price{font-family:var(--display);font-weight:600;letter-spacing:.1em;font-size:14px;position:absolute;top:20px;right:24px;color:var(--sand);background:rgba(12,7,3,.7);padding:6px 12px;border:1px solid var(--line);z-index:4}
+  .belt dl{margin-top:auto;font-size:13.5px}
+  .belt dl div{display:flex;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+  .belt dt{font-family:var(--display);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);min-width:96px;padding-top:3px}
+  .belt dd{color:var(--sand-2)}
+  .belt .tagline{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--sand);margin:14px 0 6px}
+  @media(max-width:760px){.collection{grid-template-columns:1fr}}
+
+  /* VISUAL */
+  .vgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+  .vtile{aspect-ratio:3/4;border:1px solid var(--line);display:flex;align-items:flex-end;padding:16px;font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand);position:relative;overflow:hidden}
+  .vtile span{position:relative;z-index:2}
+  .vtile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.7));z-index:1}
+  @media(max-width:760px){.vgrid{grid-template-columns:repeat(2,1fr)}}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:46px}
+  .twocol h4{font-family:var(--display);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);margin-bottom:14px}
+  .twocol ul{list-style:none}
+  .twocol li{font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--sand-2)}
+  @media(max-width:760px){.twocol{grid-template-columns:1fr;gap:20px}}
+  .lifestyle-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:46px}
+  .lifestyle-pair .imgslot{aspect-ratio:4/5}
+  @media(max-width:760px){.lifestyle-pair{grid-template-columns:1fr}}
+
+  /* MOODBOARD */
+  .moodgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+  .moodgrid .imgslot{aspect-ratio:1/1}
+  .moodgrid .imgslot.tall{aspect-ratio:auto;grid-row:span 2}
+  @media(max-width:760px){.moodgrid{grid-template-columns:repeat(2,1fr)}}
+
+  /* CASTING */
+  .cast{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+  .persona{background:var(--espresso-2);display:flex;flex-direction:column}
+  .persona .model-photo{aspect-ratio:3/4;width:100%}
+  .persona .persona-body{padding:26px 22px 30px}
+  .persona .age{font-family:var(--display);font-size:11px;letter-spacing:.18em;color:var(--clay)}
+  .persona h3{font-size:24px;margin:8px 0 4px}
+  .persona .role{font-family:var(--serif);font-style:italic;font-size:15px;color:var(--sand-2);margin-bottom:16px}
+  .persona p{font-size:13px}
+  .persona .belt-tag{margin-top:14px;font-family:var(--display);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--clay);border-top:1px solid var(--line);padding-top:12px}
+  @media(max-width:900px){.cast{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.cast{grid-template-columns:1fr}}
+
+  /* SOCIAL MOCKUPS */
+  .social{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:20px}
+  .post{border:1px solid var(--line);background:var(--espresso-2)}
+  .post .post-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .post .avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,var(--sienna),var(--choco));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-style:italic;font-size:14px;color:var(--clay)}
+  .post .handle{font-family:var(--display);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+  .post .imgslot{aspect-ratio:1/1}
+  .post .post-cap{padding:12px 14px;font-size:12.5px;color:var(--sand-2)}
+  .post .post-cap b{color:var(--sand);font-weight:500}
+  @media(max-width:760px){.social{grid-template-columns:1fr}}
+
+  /* INSTAGRAM LINKS */
+  .ig-board{margin-top:24px;border:1px solid var(--line);background:var(--espresso-2);padding:28px 26px}
+  .ig-empty{font-size:14px;color:var(--sand-2);opacity:.7;padding:10px 0}
+  .ig-row{display:grid;grid-template-columns:1fr 1.6fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+  .ig-row input{background:#0F0905;border:1px solid var(--line);color:var(--sand);font-family:var(--body);font-size:13px;padding:10px 12px;border-radius:2px;width:100%}
+  .ig-row input:focus{outline:none;border-color:var(--clay)}
+  .ig-open{font-family:var(--display);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--clay);text-decoration:none;padding:0 6px;white-space:nowrap}
+  .ig-del{width:30px;height:30px;border:1px solid var(--line);background:transparent;color:var(--sand-2);cursor:pointer;border-radius:2px}
+  .ig-del:hover{background:var(--sienna);color:#fff;border-color:var(--sienna)}
+  .ig-add{margin-top:20px;font-family:var(--display);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--sand);
+    background:var(--sienna);border:none;padding:13px 26px;cursor:pointer;border-radius:2px;transition:.2s}
+  .ig-add:hover{background:var(--choco)}
+  @media(max-width:680px){.ig-row{grid-template-columns:1fr;gap:6px}}
+
+  /* VOICE */
+  .voice-quote{font-family:var(--serif);font-style:italic;font-size:clamp(28px,5vw,52px);line-height:1.25;color:var(--sand);max-width:880px}
+  .voice-quote .hl{color:var(--clay)}
+  .heads{columns:2;column-gap:46px;margin-top:46px}
+  .heads p{break-inside:avoid;font-family:var(--display);font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:17px;color:var(--sand);padding:11px 0;border-bottom:1px solid var(--line)}
+  @media(max-width:760px){.heads{columns:1}}
+
+  /* DO DONT */
+  .dd{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:20px}
+  .dd-col{padding:30px;border:1px solid var(--line);background:var(--espresso-2)}
+  .dd-col.do{border-left:3px solid var(--olive)}
+  .dd-col.dont{border-left:3px solid var(--sienna)}
+  .dd-col h4{font-family:var(--display);letter-spacing:.16em;text-transform:uppercase;font-size:14px;margin-bottom:18px}
+  .dd-col.do h4{color:#9aa36b}
+  .dd-col.dont h4{color:var(--clay)}
+  .dd-col ul{list-style:none}
+  .dd-col li{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line);color:var(--sand-2)}
+  @media(max-width:760px){.dd{grid-template-columns:1fr}}
+
+  /* CLOSE */
+  .close{background:linear-gradient(160deg,#0A0603,#1C120A 55%,#0A0603);text-align:center;border-bottom:none}
+  .close .rmark{font-size:90px;color:var(--clay)}
+  .close h2{font-size:clamp(30px,6vw,60px);margin-top:10px}
+  .close .concept{font-family:var(--serif);font-style:italic;font-size:clamp(20px,3vw,30px);color:var(--clay);margin-top:14px}
+  footer{padding:40px 0;text-align:center;font-family:var(--display);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--sand-2);opacity:.6;background:var(--ink)}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <div class="brandmark">THE ROUTE</div>
+  <ul>
+    <li><a href="#essencia">Essência</a></li>
+    <li><a href="#cor">Cor</a></li>
+    <li><a href="#tipo">Tipo</a></li>
+    <li><a href="#colecao">Coleção</a></li>
+    <li><a href="#visual">Visual</a></li>
+    <li><a href="#refs">Refs</a></li>
+    <li><a href="#casting">Casting</a></li>
+    <li><a href="#links">Links</a></li>
+    <li><a href="#voz">Voz</a></li>
+  </ul>
+</div></nav>
+
+<!-- COVER -->
+<header class="cover">
+  <div class="cover-bg" id="cover-bg"><div class="cover-bg-inner" id="cover-bg-inner"><div class="cover-bg-ph"></div></div></div>
+  <div class="cover-ctl">
+    <button type="button" id="cover-up">↑ Imagem de fundo</button>
+    <button type="button" class="ctl-remove" id="cover-rm">✕ remover</button>
+  </div>
+  <div class="wrap">
+  <div class="kicker">Brandbook · Campanha de Lançamento</div>
+  <h1>THE <span class="r">R</span>OUTE</h1>
+  <div class="concept">Feito para atravessar o tempo.</div>
+  <div class="meta">
+    <div><span>Categoria</span>Cintos de couro</div>
+    <div><span>Coleção</span>Aroeira · Imbuia · Jatobá · Ébano</div>
+    <div><span>Couro</span>LWG-certified</div>
+    <div><span>Público</span>Homens de estrada, maduros</div>
+  </div>
+  <div class="scrollcue">↓ role para navegar · clique nos espaços para subir imagens</div>
+</div></header>
+
+<!-- HERO FULL-BLEED -->
+<div class="fullbleed">
+  <div class="imgslot" data-key="hero">
+    <span class="slot-corner">Hero · full-bleed</span>
+    <span class="slot-label">[ IMAGEM DE ABERTURA ]<small>Plano aberto · homem na estrada, golden hour · couro em foco</small><span class="slot-hint">clique para enviar</span></span>
+  </div>
+</div>
+
+<!-- ESSENCE -->
+<section id="essencia"><div class="wrap">
+  <div class="section-head"><span class="num">01</span><h2>A Essência</h2></div>
+  <p class="lead">A The Route não vende acessórios. Vende identidade de estrada. O couro carrega a promessa central da marca: <em>o tempo não o gasta — ele o assina.</em> Esta é uma marca para o homem que escolhe pelo que permanece.</p>
+  <div class="pillars">
+    <div class="pillar"><h3>Permanência</h3><p>Matéria que ganha valor com o uso. Pátina, não desgaste. A peça atravessa o tempo junto com o homem.</p></div>
+    <div class="pillar"><h3>Presença discreta</h3><p>Não grita, se nota. Status do discernimento, não da ostentação. O luxo de quem entende a diferença.</p></div>
+    <div class="pillar"><h3>Território de rota</h3><p>A estrada como restauração e liberdade adulta. Couro, moto, carro clássico, oficina, fim de tarde.</p></div>
+  </div>
+</div></section>
+
+<!-- LOGO -->
+<section id="logo"><div class="wrap">
+  <div class="section-head"><span class="num">02</span><h2>O Símbolo</h2></div>
+  <p class="lead">O <strong style="color:var(--clay)">R</strong> manuscrito, gravado a quente no couro, é a assinatura da marca — relevo seco, sem holofote. Presença de clube fechado, não de vitrine.</p>
+  <p class="hint">↳ clique em um box para subir o logo final · ✕ para remover</p>
+  <div class="logo-stage">
+    <div class="logo-box logo-dark uploadable" data-key="logo-dark"><div><div class="rmark" style="text-align:center">R</div><div class="wordmark">THE ROUTE</div></div><div class="logo-cap">Versão principal · fundo escuro</div></div>
+    <div class="logo-box logo-light uploadable" data-key="logo-light"><div><div class="rmark" style="text-align:center">R</div><div class="wordmark">THE ROUTE</div></div><div class="logo-cap">Versão alternativa · fundo claro</div></div>
+  </div>
+</div></section>
+
+<!-- COLOR -->
+<section id="cor"><div class="wrap">
+  <div class="section-head"><span class="num">03</span><h2>Paleta de Cor</h2></div>
+  <p class="lead">Quente, terrosa, curtida — agora mais sombreada. A cor vem do couro e da terra — âmbar, café, espresso profundo — com o verde militar e o concreto como contraponto frio.</p>
+  <p class="hint">↳ clique em qualquer cor para copiar o código hex</p>
+  <div class="swatches">
+    <div class="sw on-dark" style="background:#1C120A"><div class="role">Base · Espresso</div><span class="copytag">copiar</span><div><div class="hex">#1C120A</div><div class="rgb">RGB 28 · 18 · 10</div></div></div>
+    <div class="sw on-dark" style="background:#592202"><div class="role">Acento · Sienna</div><span class="copytag">copiar</span><div><div class="hex">#592202</div><div class="rgb">RGB 89 · 34 · 2</div></div></div>
+    <div class="sw on-dark" style="background:#4E3019"><div class="role">Neutro · Chocolate</div><span class="copytag">copiar</span><div><div class="hex">#4E3019</div><div class="rgb">RGB 78 · 48 · 25</div></div></div>
+    <div class="sw on-light" style="background:#CD906F"><div class="role">Luz · Argila</div><span class="copytag">copiar</span><div><div class="hex">#CD906F</div><div class="rgb">RGB 205 · 144 · 111</div></div></div>
+    <div class="sw on-dark" style="background:#454424"><div class="role">Apoio · Oliva</div><span class="copytag">copiar</span><div><div class="hex">#454424</div><div class="rgb">RGB 69 · 68 · 36</div></div></div>
+  </div>
+  <div class="palette-note">
+    <div class="pn"><h4>Fundos</h4><p>Espresso #1C120A e quase-preto quente #130C06 para criativos escuros. Off-white quente para páginas claras. Nunca preto puro chapado.</p></div>
+    <div class="pn"><h4>Tipografia</h4><p>Areia (#E7DBCB) sobre fundo escuro; espresso sobre fundo claro. Alto contraste, leitura editorial.</p></div>
+    <div class="pn"><h4>Botão / CTA</h4><p>Sienna #592202 com texto areia. Quente e clicável sem ser agressivo. Hover em chocolate #4E3019.</p></div>
+  </div>
+</div></section>
+
+<!-- TYPE -->
+<section id="tipo"><div class="wrap">
+  <div class="section-head"><span class="num">04</span><h2>Tipografia</h2></div>
+  <div class="type-row">
+    <div class="label">Display<span>Oswald · 600/700 · caixa alta</span></div>
+    <div><div class="spec-display">Feito para atravessar o tempo</div></div>
+  </div>
+  <div class="type-row">
+    <div class="label">Serif editorial<span>Cormorant · itálico · conceito</span></div>
+    <div><div class="spec-serif">Há coisas que o tempo só melhora.</div></div>
+  </div>
+  <div class="type-row">
+    <div class="label">Corpo<span>Inter · 300/400 · texto</span></div>
+    <div><p class="spec-body">Couro Leather Working Group, acabamento manual e o R gravado a quente. Um cinto para escolher uma vez e usar por uma década.</p></div>
+  </div>
+</div></section>
+
+<!-- COLLECTION -->
+<section id="colecao"><div class="wrap">
+  <div class="section-head"><span class="num">05</span><h2>A Coleção</h2></div>
+  <p class="lead">Quatro cintos, quatro temperamentos de estrada. Não são variações — são quatro personagens da mesma rota, do dia ao anoitecer, do cognac ao preto.</p>
+  <div class="collection">
+
+    <div class="belt">
+      <span class="price">R$ 184,90</span>
+      <div class="belt-photo imgslot" data-key="belt-aroeira">
+        <span class="slot-corner">Produto</span>
+        <span class="slot-label">[ FOTO — AROEIRA ]<small>macro do couro cognac + fivela gunmetal</small><span class="slot-hint">clique para enviar</span></span>
+      </div>
+      <div class="belt-body">
+        <div class="swatch-dot"><i style="background:radial-gradient(circle at 30% 30%,#7a3a12,#592202)"></i> Cognac liso · degradê</div>
+        <h3>Aroeira</h3>
+        <div class="arch">a que resiste a tudo</div>
+        <div class="tagline">“Feito para durar mais que a estrada.”</div>
+        <dl>
+          <div><dt>Couro</dt><dd>Liso cognac, degradê, fivela gunmetal reversível</dd></div>
+          <div><dt>Homem</dt><dd>Lobo · o da estrada longa</dd></div>
+          <div><dt>Rota</dt><dd>Horizonte aberto, travessias</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="belt">
+      <span class="price">R$ 174,90</span>
+      <div class="belt-photo imgslot" data-key="belt-imbuia">
+        <span class="slot-corner">Produto</span>
+        <span class="slot-label">[ FOTO — IMBUIA ]<small>macro textura milled + fivela prata escovada</small><span class="slot-hint">clique para enviar</span></span>
+      </div>
+      <div class="belt-body">
+        <div class="swatch-dot"><i style="background:radial-gradient(circle at 30% 30%,#6b4424,#4E3019)"></i> Marrom texturizado</div>
+        <h3>Imbuia</h3>
+        <div class="arch">a que se refina com o tempo</div>
+        <div class="tagline">“O couro que só fica mais valioso.”</div>
+        <dl>
+          <div><dt>Couro</dt><dd>Texturizado milled, fivela prata escovada</dd></div>
+          <div><dt>Homem</dt><dd>Cônsul · o do carro clássico</dd></div>
+          <div><dt>Rota</dt><dd>Serra, curvas cênicas, destino escolhido</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="belt">
+      <span class="price">R$ 168,90</span>
+      <div class="belt-photo imgslot" data-key="belt-jatoba">
+        <span class="slot-corner">Produto</span>
+        <span class="slot-label">[ FOTO — JATOBÁ ]<small>macro camurça marrom escuro + fivela preta fosca</small><span class="slot-hint">clique para enviar</span></span>
+      </div>
+      <div class="belt-body">
+        <div class="swatch-dot"><i style="background:radial-gradient(circle at 30% 30%,#3a2415,#291B12)"></i> Camurça marrom escuro</div>
+        <h3>Jatobá</h3>
+        <div class="arch">a que aquece e resiste</div>
+        <div class="tagline">“Bruto no ofício, nobre na origem.”</div>
+        <dl>
+          <div><dt>Couro</dt><dd>Camurça marrom escuro, fivela preta fosca</dd></div>
+          <div><dt>Homem</dt><dd>Mestre · o da oficina</dd></div>
+          <div><dt>Rota</dt><dd>Terra, atalhos, o caminho de poucos</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="belt">
+      <span class="price">R$ 168,90</span>
+      <div class="belt-photo imgslot" data-key="belt-ebano">
+        <span class="slot-corner">Produto</span>
+        <span class="slot-label">[ FOTO — ÉBANO ]<small>macro camurça preta integral + fivela preta fosca</small><span class="slot-hint">clique para enviar</span></span>
+      </div>
+      <div class="belt-body">
+        <div class="swatch-dot"><i style="background:radial-gradient(circle at 30% 30%,#2a2118,#0f0a06)"></i> Preto integral</div>
+        <h3>Ébano</h3>
+        <div class="arch">a que silencia tudo</div>
+        <div class="tagline">“Preto que não precisa brilhar.”</div>
+        <dl>
+          <div><dt>Couro</dt><dd>Camurça preta integral, fivela preta fosca</dd></div>
+          <div><dt>Homem</dt><dd>Costa · o da rota de fim de semana</dd></div>
+          <div><dt>Rota</dt><dd>Partida ao anoitecer, litoral</dd></div>
+        </dl>
+      </div>
+    </div>
+
+  </div>
+</div></section>
+
+<!-- LIFESTYLE FULL-BLEED -->
+<div class="fullbleed">
+  <div class="imgslot" data-key="lifestyle-1">
+    <span class="slot-corner">Lifestyle · full-bleed</span>
+    <span class="slot-label">[ IMAGEM DE ESTILO DE VIDA ]<small>cinto em uso · plano médio · luz lateral revelando textura</small><span class="slot-hint">clique para enviar</span></span>
+  </div>
+</div>
+
+<!-- VISUAL -->
+<section id="visual"><div class="wrap">
+  <div class="section-head"><span class="num">06</span><h2>Território Visual</h2></div>
+  <p class="lead">Estética editorial-documental, sombreada. Luz dourada de fim de tarde encontrando matéria fria. Grão de película, cor quente e dessaturada, sombras profundas.</p>
+  <div class="vgrid">
+    <div class="vtile" style="background:linear-gradient(160deg,#6a3210,#160E07)"><span>Estrada · fim de tarde</span></div>
+    <div class="vtile" style="background:linear-gradient(160deg,#3f2714,#100A05)"><span>Oficina · ofício</span></div>
+    <div class="vtile" style="background:linear-gradient(160deg,#38371d,#14130a)"><span>Carro clássico</span></div>
+    <div class="vtile" style="background:linear-gradient(160deg,#221a12,#050403)"><span>Anoitecer · litoral</span></div>
+  </div>
+  <div class="lifestyle-pair">
+    <div class="imgslot" data-key="ls-pair-1"><span class="slot-corner">Lifestyle</span><span class="slot-label">[ MODELO + CINTO ]<small>plano médio · oficina ou garagem</small><span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="ls-pair-2"><span class="slot-corner">Detalhe</span><span class="slot-label">[ MACRO DO COURO ]<small>costura, pátina e o R gravado</small><span class="slot-hint">clique para enviar</span></span></div>
+  </div>
+  <div class="twocol">
+    <div>
+      <h4>Direção de fotografia</h4>
+      <ul>
+        <li>Golden hour + luz lateral dura que revela textura</li>
+        <li>Cada conjunto: 1 macro · 1 plano médio · 1 aberto</li>
+        <li>Profundidade rasa no produto, bokeh quente</li>
+        <li>Contraste alto, sombras quentes e profundas, sem estourar</li>
+        <li>Macro do couro é o ativo de maior conversão</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Evitar sempre</h4>
+      <ul>
+        <li>Neon, saturação de rede social, filtro pesado</li>
+        <li>Estética fitness, jovem ou agressiva demais</li>
+        <li>Fantasia de motociclista, caveiras, colete</li>
+        <li>Pôr-do-sol clichê de banco de imagem</li>
+        <li>Preto puro chapado, sem textura</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- MOODBOARD / REFS -->
+<section id="refs"><div class="wrap">
+  <div class="section-head"><span class="num">07</span><h2>Moodboard · Referências</h2></div>
+  <p class="lead">Painel livre. Solte aqui as referências que guiam o olhar da campanha — fotos, prints, recortes, paletas, qualquer estímulo visual.</p>
+  <p class="hint">↳ clique em cada quadro para subir · passe o mouse e use o ✕ para remover</p>
+  <div class="moodgrid" id="moodgrid">
+    <div class="imgslot tall" data-key="mood-1"><span class="slot-corner">Ref 01</span><span class="slot-label">[ REFERÊNCIA ]<small>imagem destaque</small><span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-2"><span class="slot-corner">Ref 02</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-3"><span class="slot-corner">Ref 03</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-4"><span class="slot-corner">Ref 04</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-5"><span class="slot-corner">Ref 05</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-6"><span class="slot-corner">Ref 06</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-7"><span class="slot-corner">Ref 07</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-8"><span class="slot-corner">Ref 08</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+    <div class="imgslot" data-key="mood-9"><span class="slot-corner">Ref 09</span><span class="slot-label">[ REFERÊNCIA ]<span class="slot-hint">clique para enviar</span></span></div>
+  </div>
+  <button type="button" class="add-slot" data-gallery="moodgrid" data-prefix="mood-x" data-counter="mood_extra">+ adicionar espaço de referência</button>
+</div></section>
+
+<!-- CASTING -->
+<section id="casting"><div class="wrap">
+  <div class="section-head"><span class="num">08</span><h2>Casting</h2></div>
+  <p class="lead">Homens maduros, 48–68, com presença real e rosto vivido. Energia de quem não precisa provar nada. Quatro arquétipos, um por cinto.</p>
+  <div class="cast">
+    <div class="persona">
+      <div class="model-photo imgslot" data-key="model-lobo"><span class="slot-corner">Modelo</span><span class="slot-label">[ LOBO ]<small>60+</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="persona-body"><div class="age">60+</div><h3>Lobo</h3><div class="role">o homem da estrada longa</div><p>Grisalho, pele de sol, mãos marcadas. Contemplativo, sábio, já rodou o país.</p><div class="belt-tag">Cinto Aroeira</div></div>
+      <div class="opt-strip" id="opt-lobo">
+        <div class="imgslot" data-key="opt-lobo-1"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-lobo-2"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-lobo-3"><span class="slot-label">+ opção</span></div>
+      </div>
+      <div class="opt-extra"><button type="button" class="add-slot" data-gallery="opt-lobo" data-prefix="opt-lobo-x" data-counter="opt_lobo_extra">+ mais opções</button></div>
+    </div>
+    <div class="persona">
+      <div class="model-photo imgslot" data-key="model-mestre"><span class="slot-corner">Modelo</span><span class="slot-label">[ MESTRE ]<small>50–58</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="persona-body"><div class="age">50–58</div><h3>Mestre</h3><div class="role">o homem da oficina</div><p>Antebraços fortes, barba por fazer, mãos com graxa. Faz com as mãos, exigente, honesto.</p><div class="belt-tag">Cinto Jatobá</div></div>
+      <div class="opt-strip" id="opt-mestre">
+        <div class="imgslot" data-key="opt-mestre-1"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-mestre-2"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-mestre-3"><span class="slot-label">+ opção</span></div>
+      </div>
+      <div class="opt-extra"><button type="button" class="add-slot" data-gallery="opt-mestre" data-prefix="opt-mestre-x" data-counter="opt_mestre_extra">+ mais opções</button></div>
+    </div>
+    <div class="persona">
+      <div class="model-photo imgslot" data-key="model-consul"><span class="slot-corner">Modelo</span><span class="slot-label">[ CÔNSUL ]<small>55–65</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="persona-body"><div class="age">55–65</div><h3>Cônsul</h3><div class="role">o homem do carro clássico</div><p>Porte elegante, cabelo penteado, barba aparada. Refinado, colecionador, fala com peso.</p><div class="belt-tag">Cinto Imbuia</div></div>
+      <div class="opt-strip" id="opt-consul">
+        <div class="imgslot" data-key="opt-consul-1"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-consul-2"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-consul-3"><span class="slot-label">+ opção</span></div>
+      </div>
+      <div class="opt-extra"><button type="button" class="add-slot" data-gallery="opt-consul" data-prefix="opt-consul-x" data-counter="opt_consul_extra">+ mais opções</button></div>
+    </div>
+    <div class="persona">
+      <div class="model-photo imgslot" data-key="model-costa"><span class="slot-corner">Modelo</span><span class="slot-label">[ COSTA ]<small>48–55</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="persona-body"><div class="age">48–55</div><h3>Costa</h3><div class="role">o homem da rota de fim de semana</div><p>Mais urbano, estilo limpo, all-black com textura. Discreto, some na estrada ao fim do dia.</p><div class="belt-tag">Cinto Ébano</div></div>
+      <div class="opt-strip" id="opt-costa">
+        <div class="imgslot" data-key="opt-costa-1"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-costa-2"><span class="slot-label">+ opção</span></div>
+        <div class="imgslot" data-key="opt-costa-3"><span class="slot-label">+ opção</span></div>
+      </div>
+      <div class="opt-extra"><button type="button" class="add-slot" data-gallery="opt-costa" data-prefix="opt-costa-x" data-counter="opt_costa_extra">+ mais opções</button></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- SOCIAL MOCKUPS -->
+<section id="social"><div class="wrap">
+  <div class="section-head"><span class="num">09</span><h2>Aplicação · Social</h2></div>
+  <p class="lead">Como o conceito se traduz no feed. Mockups de referência — espaços prontos para receber as fotos da campanha.</p>
+  <div class="social">
+    <div class="post">
+      <div class="post-head"><div class="avatar">R</div><div class="handle">theroute</div></div>
+      <div class="imgslot" data-key="post-1"><span class="slot-label">[ POST 1:1 ]<small>macro do couro</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="post-cap"><b>theroute</b> O tempo não gasta. Assina. #FeitoParaAtravessarOTempo</div>
+    </div>
+    <div class="post">
+      <div class="post-head"><div class="avatar">R</div><div class="handle">theroute</div></div>
+      <div class="imgslot" data-key="post-2"><span class="slot-label">[ POST 1:1 ]<small>modelo + cinto</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="post-cap"><b>theroute</b> Para quem escolhe uma vez e usa por anos.</div>
+    </div>
+    <div class="post">
+      <div class="post-head"><div class="avatar">R</div><div class="handle">theroute</div></div>
+      <div class="imgslot" data-key="post-3"><span class="slot-label">[ POST 1:1 ]<small>estrada · golden hour</small><span class="slot-hint">clique para enviar</span></span></div>
+      <div class="post-cap"><b>theroute</b> Anos de estrada cabem numa fivela.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- INSTAGRAM LINKS -->
+<section id="links"><div class="wrap">
+  <div class="section-head"><span class="num">10</span><h2>Links da Campanha</h2></div>
+  <p class="lead">Registro vivo dos posts publicados no Instagram ao longo da campanha. Cole o link, dê um nome, abra quando quiser. Fica salvo no navegador.</p>
+  <div class="ig-board">
+    <div id="ig-list"></div>
+    <button id="ig-add" type="button">+ Adicionar post</button>
+  </div>
+</div></section>
+
+<!-- VOICE -->
+<section id="voz"><div class="wrap">
+  <div class="section-head"><span class="num">11</span><h2>Voz e Tom</h2></div>
+  <div class="voice-quote">Há coisas feitas para a estação e há coisas feitas para a vida inteira. <span class="hl">O couro não se gasta com os anos — é neles que ele se assina.</span></div>
+  <div class="heads">
+    <p>Há cintos para a estação e há cintos que envelhecem com você.</p>
+    <p>O couro que começa bonito e termina insubstituível.</p>
+    <p>Quatro temperamentos de couro para a mesma estrada.</p>
+    <p>Quem escolhe pelo que dura escolhe uma vez só.</p>
+    <p>A estrada nunca teve pressa, e o couro aprendeu com ela.</p>
+    <p>Anos de rodagem que cabem numa fivela.</p>
+    <p>Mais do que um acessório, a marca de quem você se tornou.</p>
+    <p>O preto que dispensa brilho porque já tem presença.</p>
+    <p>A pergunta não é qual cinto, é qual a sua rota.</p>
+  </div>
+</div></section>
+
+<!-- DO DONT -->
+<section id="regras"><div class="wrap">
+  <div class="section-head"><span class="num">12</span><h2>Faça · Não Faça</h2></div>
+  <div class="dd">
+    <div class="dd-col do"><h4>✓ Faça</h4><ul>
+      <li>Conectar couro ↔ estrada ↔ tempo em todo criativo</li>
+      <li>Mostrar a certificação LWG como prova</li>
+      <li>Dar close no couro, na costura e no R gravado</li>
+      <li>Tratar cada cinto como um personagem</li>
+      <li>Toda peça emocional com um par funcional</li>
+      <li>Tom maduro, sensorial, direto, premium</li>
+    </ul></div>
+    <div class="dd-col dont"><h4>✗ Não faça</h4><ul>
+      <li>“Viva intensamente”, “liberdade sobre duas rodas”</li>
+      <li>“Macho alfa”, “nascido para acelerar”</li>
+      <li>Moto como substituta de relação afetiva</li>
+      <li>Modelo jovem fitness de barba desenhada</li>
+      <li>Sensualização ou pose de durão</li>
+      <li>“Estilo premium” sem prova que justifique</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- CLOSE -->
+<section class="close"><div class="wrap">
+  <div class="rmark">R</div>
+  <h2>The Route</h2>
+  <div class="concept">Feito para atravessar o tempo.</div>
+</div></section>
+
+<!-- THANK YOU FULL-BLEED -->
+<div class="fullbleed">
+  <div class="imgslot" data-key="closing">
+    <span class="slot-corner">Encerramento · full-bleed</span>
+    <span class="slot-label">[ IMAGEM DE FECHAMENTO ]<small>plano contemplativo · estrada ao anoitecer · marca discreta no canto</small><span class="slot-hint">clique para enviar</span></span>
+  </div>
+</div>
+
+<footer>Brandbook · The Route — documento de referência criativa</footer>
+
+<script>
+(function(){
+  function save(k,v){ try{ localStorage.setItem('theroute_'+k, v); return true;}catch(e){ return false;} }
+  function load(k){ try{ return localStorage.getItem('theroute_'+k);}catch(e){ return null;} }
+  function del(k){ try{ localStorage.removeItem('theroute_'+k);}catch(e){} }
+
+  /* ---------- IMAGE SLOTS: upload / remover / persistir ---------- */
+  function initSlot(slot, idx){
+    if(slot.dataset.init) return; slot.dataset.init='1';
+    var key = slot.getAttribute('data-key') || ('slot-'+(idx||Math.random().toString(36).slice(2)));
+
+    var input = document.createElement('input');
+    input.type='file'; input.accept='image/*'; input.style.display='none';
+    slot.appendChild(input);
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type='button'; removeBtn.className='slot-remove'; removeBtn.innerHTML='&#10005;';
+    removeBtn.title='Remover imagem';
+    slot.appendChild(removeBtn);
+
+    function setImage(url){
+      var img = slot.querySelector('img.user-img');
+      if(!img){ img=document.createElement('img'); img.className='user-img'; slot.insertBefore(img, slot.firstChild); }
+      img.src=url; slot.classList.add('has-img');
+    }
+    function clearImage(){
+      var img=slot.querySelector('img.user-img'); if(img) img.remove();
+      slot.classList.remove('has-img'); del(key); input.value='';
+    }
+    var saved = load(key);
+    if(saved) setImage(saved);
+
+    slot.addEventListener('click', function(e){ if(e.target===removeBtn) return; input.click(); });
+    input.addEventListener('change', function(){
+      var f=input.files[0]; if(!f) return;
+      var r=new FileReader();
+      r.onload=function(){ setImage(r.result); save(key, r.result); };
+      r.readAsDataURL(f);
+    });
+    removeBtn.addEventListener('click', function(e){ e.stopPropagation(); clearImage(); });
+  }
+  document.querySelectorAll('.imgslot, .uploadable').forEach(initSlot);
+
+  /* ---------- GALERIAS EXPANSÍVEIS (+ adicionar espaço) ---------- */
+  function makeSlot(prefix, n){
+    var el=document.createElement('div');
+    el.className='imgslot'; el.setAttribute('data-key', prefix+'-'+n);
+    el.innerHTML='<span class="slot-corner">+'+n+'</span><span class="slot-label">[ NOVO ]<span class="slot-hint">clique para enviar</span></span>';
+    return el;
+  }
+  document.querySelectorAll('.add-slot').forEach(function(btn){
+    var gallery=document.getElementById(btn.getAttribute('data-gallery'));
+    var prefix=btn.getAttribute('data-prefix');
+    var counterKey=btn.getAttribute('data-counter');
+    if(!gallery) return;
+    var count=parseInt(load(counterKey)||'0',10);
+    for(var i=1;i<=count;i++){ var s=makeSlot(prefix,i); gallery.appendChild(s); initSlot(s); }
+    btn.addEventListener('click', function(){
+      count++; save(counterKey, String(count));
+      var s=makeSlot(prefix,count); gallery.appendChild(s); initSlot(s);
+    });
+  });
+
+  /* ---------- CAPA: fundo 3D flutuante + upload ---------- */
+  (function(){
+    var bg=document.getElementById('cover-bg'), inner=document.getElementById('cover-bg-inner'),
+        up=document.getElementById('cover-up'), rm=document.getElementById('cover-rm'),
+        cover=document.querySelector('.cover');
+    if(!bg||!inner) return;
+    var input=document.createElement('input'); input.type='file'; input.accept='image/*'; input.style.display='none';
+    document.body.appendChild(input);
+    function setBg(url){
+      var img=inner.querySelector('img'); if(!img){ img=document.createElement('img'); inner.insertBefore(img, inner.firstChild);}
+      img.src=url; bg.classList.add('has-img');
+    }
+    function clearBg(){ var img=inner.querySelector('img'); if(img) img.remove(); bg.classList.remove('has-img'); del('cover-bg'); }
+    var saved=load('cover-bg'); if(saved) setBg(saved);
+    up&&up.addEventListener('click', function(){ input.click(); });
+    rm&&rm.addEventListener('click', function(){ clearBg(); });
+    input.addEventListener('change', function(){
+      var f=input.files[0]; if(!f) return; var r=new FileReader();
+      r.onload=function(){ setBg(r.result); save('cover-bg', r.result); }; r.readAsDataURL(f);
+    });
+    /* parallax tridimensional no movimento do mouse */
+    cover.addEventListener('mousemove', function(e){
+      var b=cover.getBoundingClientRect();
+      var x=(e.clientX-b.left)/b.width-0.5, y=(e.clientY-b.top)/b.height-0.5;
+      inner.style.transform='rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translateZ(40px) scale(1.06)';
+    });
+    cover.addEventListener('mouseleave', function(){ inner.style.transform=''; });
+  })();
+
+  /* ---------- COPY HEX ---------- */
+  function copyText(t, el){
+    function ok(){ if(el){ el.classList.add('copied'); setTimeout(function(){el.classList.remove('copied');},1100);} }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok).catch(function(){ legacy(t); ok(); });
+    } else { legacy(t); ok(); }
+  }
+  function legacy(t){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  document.querySelectorAll('.sw').forEach(function(sw){
+    var hexEl=sw.querySelector('.hex'); if(!hexEl) return;
+    sw.addEventListener('click', function(){ copyText(hexEl.textContent.trim(), sw); });
+  });
+
+  /* ---------- INSTAGRAM LINKS ---------- */
+  var igWrap=document.getElementById('ig-list'), igAdd=document.getElementById('ig-add');
+  function readLinks(){ try{ return JSON.parse(load('iglinks')||'[]'); }catch(e){ return []; } }
+  function writeLinks(a){ save('iglinks', JSON.stringify(a)); }
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+  function render(){
+    var a=readLinks(); igWrap.innerHTML='';
+    if(!a.length){ igWrap.innerHTML='<p class="ig-empty">Nenhum link ainda. Clique em “Adicionar post”.</p>'; return; }
+    a.forEach(function(item, idx){
+      var row=document.createElement('div'); row.className='ig-row';
+      row.innerHTML=
+        '<input class="ig-label" placeholder="Legenda / data" value="'+esc(item.label)+'">'+
+        '<input class="ig-url" placeholder="https://instagram.com/p/..." value="'+esc(item.url)+'">'+
+        '<a class="ig-open" target="_blank" rel="noopener">abrir ↗</a>'+
+        '<button class="ig-del" type="button" title="Remover">&#10005;</button>';
+      var lab=row.querySelector('.ig-label'), url=row.querySelector('.ig-url'),
+          open=row.querySelector('.ig-open'), dele=row.querySelector('.ig-del');
+      function refreshOpen(){ open.href=url.value||'#'; open.style.opacity=url.value?1:.3; open.style.pointerEvents=url.value?'auto':'none'; }
+      function sync(){ var arr=readLinks(); arr[idx]={label:lab.value,url:url.value}; writeLinks(arr); refreshOpen(); }
+      refreshOpen();
+      lab.addEventListener('input',sync); url.addEventListener('input',sync);
+      dele.addEventListener('click',function(){ var arr=readLinks(); arr.splice(idx,1); writeLinks(arr); render(); });
+      igWrap.appendChild(row);
+    });
+  }
+  if(igWrap && igAdd){
+    igAdd.addEventListener('click', function(){ var a=readLinks(); a.push({label:'',url:''}); writeLinks(a); render(); });
+    render();
+  }
+})();
+</script>
+
+</body>
+</html>
